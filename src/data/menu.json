@@ -1,0 +1,170 @@
+{
+  "systemConfig": {
+    "brandName": "捷和科技 MES系统",
+    "logoPath": "/src/assets/logo.jpg",
+    "version": "v8.1 Demo"
+  },
+  "menu": [
+    {
+      "id": "portal",
+      "title": "个人门户",
+      "icon": "ri-home-4-line",
+      "roles": ["ALL"],
+      "groups": [
+        {
+          "title": "我的工作台",
+          "items": [
+            { "label": "门户桌面", "path": "/dashboard/main", "icon": "ri-computer-line", "roles": ["ALL"], "desc": "Personal Dashboard" },
+            { "label": "我的待办", "path": "/task/todo", "icon": "ri-task-line", "roles": ["ALL"], "desc": "My Tasks" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basic",
+      "title": "基础与主数据",
+      "icon": "ri-database-2-line",
+      "roles": ["ADMIN", "PLANNER", "ENGINEER"],
+      "groups": [
+        {
+          "title": "工厂建模",
+          "items": [
+            { "label": "组织架构定义", "path": "/system/org", "icon": "ri-organization-chart", "roles": ["ADMIN", "PLANNER"] },
+            { "label": "工厂日历设置", "path": "/planning/calendar", "icon": "ri-calendar-event-line", "roles": ["ADMIN", "PLANNER"] }
+          ]
+        },
+        {
+          "title": "物料工程",
+          "items": [
+            { "label": "物料主数据", "path": "/production/material", "icon": "ri-box-3-line", "roles": ["ADMIN", "PLANNER", "ENGINEER"] },
+            { "label": "BOM结构清单", "path": "/production/bom", "icon": "ri-node-tree", "roles": ["ADMIN", "PLANNER", "ENGINEER"] },
+            { "label": "工厂资源台账", "path": "/production/factory-model", "icon": "ri-settings-4-line", "roles": ["ADMIN", "ENGINEER"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "production",
+      "title": "生产管理中心",
+      "icon": "ri-rocket-2-line",
+      "roles": ["ADMIN", "PLANNER", "OPERATOR", "LEADER", "MANAGER"],
+      "groups": [
+        {
+          "title": "计划排程",
+          "items": [
+            { "label": "生产工单管理", "path": "/production/order", "icon": "ri-file-list-3-line", "roles": ["ADMIN", "PLANNER", "MANAGER"] },
+            { "label": "APS排程工作台", "path": "/planning/center", "icon": "ri-calendar-todo-line", "roles": ["ADMIN", "PLANNER"] }
+          ]
+        },
+        {
+          "title": "车间执行",
+          "items": [
+            { "label": "熔炼作业执行", "path": "/production/execution/melt", "icon": "ri-fire-line", "roles": ["ADMIN", "OPERATOR", "LEADER"], "desc": "For Melt Operator" },
+            { "label": "压铸作业执行", "path": "/production/execution/cast", "icon": "ri-hammer-line", "roles": ["ADMIN", "LEADER", "OPERATOR"], "desc": "For Cast Leader" },
+            { "label": "机加作业执行", "path": "/production/execution/cnc", "icon": "ri-tools-line", "roles": ["ADMIN", "OPERATOR"], "desc": "For CNC Operator" }
+          ]
+        },
+        {
+          "title": "进度监控",
+          "items": [
+            { "label": "全局生产监控", "path": "/production/dashboard", "icon": "ri-macbook-line", "roles": ["ADMIN", "MANAGER", "PLANNER"] },
+            { "label": "工单全流程追踪", "path": "/production/trace/wo", "icon": "ri-route-line", "roles": ["ADMIN", "MANAGER", "PLANNER", "QC"] },
+            { "label": "Andon异常监控", "path": "/production/andon", "icon": "ri-alarm-warning-line", "roles": ["ADMIN", "MANAGER", "LEADER"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wms",
+      "title": "仓储物流管理",
+      "icon": "ri-store-3-line",
+      "roles": ["ADMIN", "WAREHOUSE", "MANAGER"],
+      "groups": [
+        {
+          "title": "库存中心",
+          "items": [
+            { "label": "库存现存量", "path": "/demo/wms/stock", "icon": "ri-stack-line", "roles": ["ADMIN", "WAREHOUSE", "MANAGER"] },
+            { "label": "库龄预警分析", "path": "/demo/wms/age", "icon": "ri-time-line", "roles": ["ADMIN", "WAREHOUSE", "MANAGER"] }
+          ]
+        },
+        {
+          "title": "作业管理",
+          "items": [
+            { "label": "入库作业PDA", "path": "/demo/wms/in", "icon": "ri-download-2-line", "roles": ["ADMIN", "WAREHOUSE"] },
+            { "label": "出库作业PDA", "path": "/demo/wms/out", "icon": "ri-upload-2-line", "roles": ["ADMIN", "WAREHOUSE"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qms",
+      "title": "质量管理中心",
+      "icon": "ri-shield-check-line",
+      "roles": ["ADMIN", "QC", "MANAGER"],
+      "groups": [
+        {
+          "title": "检验执行",
+          "items": [
+            { "label": "来料检验(IQC)", "path": "/qms/iqc-record", "icon": "ri-file-search-line", "roles": ["ADMIN", "QC"] },
+            { "label": "过程检验(IPQC)", "path": "/qms/ipqc", "icon": "ri-microscope-line", "roles": ["ADMIN", "QC"] },
+            { "label": "不合格品管理", "path": "/qms/non-conforming", "icon": "ri-close-circle-line", "roles": ["ADMIN", "QC", "MANAGER"] }
+          ]
+        },
+        {
+          "title": "质量追溯",
+          "items": [
+            { "label": "全链路追溯", "path": "/qms/trace", "icon": "ri-link-m", "roles": ["ADMIN", "QC", "MANAGER"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asset",
+      "title": "设备与模具",
+      "icon": "ri-tools-fill",
+      "roles": ["ADMIN", "ENGINEER", "LEADER", "MANAGER"],
+      "groups": [
+        {
+          "title": "资产管理",
+          "items": [
+            { "label": "模具全生命周期", "path": "/demo/asset/mold", "icon": "ri-shape-line", "roles": ["ADMIN", "ENGINEER", "LEADER"] },
+            { "label": "设备台账", "path": "/demo/asset/equipment", "icon": "ri-server-line", "roles": ["ADMIN", "ENGINEER"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lighthouse_ai",
+      "title": "灯塔与AI实验",
+      "icon": "ri-openai-line",
+      "roles": ["ADMIN", "MANAGER", "ENGINEER"],
+      "groups": [
+        {
+          "title": "智能应用",
+          "items": [
+            { "label": "工厂3D驾驶舱", "path": "/demo/ai/twin", "icon": "ri-building-3-line", "roles": ["ADMIN", "MANAGER"] },
+            { "label": "AI智能助手", "path": "/ai/agent", "icon": "ri-chat-smile-3-line", "roles": ["ALL"] },
+            { "label": "AI调度决策", "path": "/demo/ai/decision", "icon": "ri-brain-line", "roles": ["ADMIN", "MANAGER", "PLANNER"] },
+            { "label": "知识库管理", "path": "/demo/ai/kb", "icon": "ri-book-read-line", "roles": ["ADMIN", "ENGINEER"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "title": "系统管理",
+      "icon": "ri-settings-3-line",
+      "roles": ["ADMIN"],
+      "groups": [
+        {
+          "title": "权限管理",
+          "items": [
+            { "label": "用户管理", "path": "/system/user", "icon": "ri-user-settings-line", "roles": ["ADMIN"] },
+            { "label": "角色管理", "path": "/system/role", "icon": "ri-shield-user-line", "roles": ["ADMIN"] },
+            { "label": "菜单管理", "path": "/system/menu", "icon": "ri-menu-add-line", "roles": ["ADMIN"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

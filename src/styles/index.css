@@ -1,0 +1,94 @@
+/**
+ * @file: src/styles/index.css
+ * @version: v3.1.0 (Cleaned)
+ * @description: 全局基础样式表 - 仅包含变量、重置、通用布局与原子类
+ * @lastModified: 2026-01-13 18:00:00
+ */
+
+/* 1. 全局 CSS 变量定义 */
+:root {
+    --primary-color: #1890FF;
+    --success-color: #52C41A;
+    --warning-color: #FA8C16;
+    --error-color: #F5222D;
+
+    --sidebar-bg: #fff;
+    --sidebar-width: 64px;
+    --header-height: 64px;
+
+    --border-color: #e8e8e8;
+    --text-color: #333;
+    --text-secondary: #666;
+    --text-tertiary: #999;
+
+    --bg-color: #f5f5f5;
+    --hover-bg: #E6F7FF;
+
+    --ai-panel-width: 450px;
+    --ai-z-index: 2500;
+}
+
+/* 2. CSS Reset & Base */
+* { box-sizing: border-box; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+body { margin: 0; padding: 0; background-color: var(--bg-color); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+/* 3. 核心布局容器 */
+.app-root { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* 主体内容区容器 */
+.app-body { display: flex; flex: 1; height: calc(100vh - var(--header-height)); position: relative; transition: margin-right 0.4s cubic-bezier(0.19, 1, 0.22, 1); }
+/* 配合 AI 面板的挤压效果 */
+body.aip-open .app-body { margin-right: 450px; }
+
+/* 具体页面内容容器 */
+.main-content {
+    flex: 1;
+    padding: 15px;
+    overflow: hidden; /* 禁止溢出，强制内部滚动 */
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* 4. 通用组件原子类 (Utilities) */
+
+/* 面包屑 */
+.breadcrumb { margin-bottom: 12px; font-size: 14px; color: var(--text-tertiary); display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+
+/* 页面淡入动画 */
+.fade-in {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0; /* 允许 Flex 子项收缩 */
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* 基础卡片 */
+.content-card { background: #fff; border-radius: 8px; border: 1px solid var(--border-color); flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.card-header-sm { padding: 10px 15px; background: #fafafa; border-bottom: 1px solid #eee; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; color: var(--text-color); }
+
+/* 按钮组 */
+.btn { padding: 6px 12px; border-radius: 4px; cursor: pointer; border: none; font-size: 13px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primary-color); color: #fff; }
+.btn-primary:hover { opacity: 0.9; }
+.btn.outline { background: #fff; border: 1px solid #d9d9d9; color: var(--text-secondary); }
+.btn.outline:hover { color: var(--primary-color); border-color: var(--primary-color); }
+
+/* 小型按钮 */
+.small-btn { padding: 4px 8px; font-size: 12px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 4px; }
+.small-btn.outline { background: #fff; border-color: #eee; color: var(--text-secondary); }
+.small-btn.outline:hover { color: var(--primary-color); border-color: var(--primary-color); }
+
+/* 标签 */
+.tag { padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap; }
+
+/* 滚动条美化 (Webkit) */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #ccc; }
+
+/* 关键帧动画 */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }

@@ -1,29 +1,78 @@
-import React from 'react';
-const load = (loader) => React.lazy(loader);
+/**
+ * File: src/features/QMES/qms.routes.js
+ * 对应 menu.json: "质量管理中心"
+ * 修复：增加 IQC, NCR, Abnormal, Defect, Standard, Rule 的详情页路由。
+ */
+export default [
+    // IQC
+    {
+        path: '/qms/iqc-record',
+        title: '来料检验(IQC)',
+        component: 'IqcRecordList'
+    },
+    {
+        path: '/qms/iqc-record/:id',
+        title: 'IQC检验单详情',
+        component: 'IqcRecordDetail'
+    },
 
-export default {
-    // 异常事件处置单列表 (这是主入口)
-    '/qms/abnormal': load(() => import('./AbnormalEventList.jsx')),
+    // 过程检验 (IPQC) - 暂时使用通用组件
+    {
+        path: '/qms/ipqc',
+        title: '过程检验(IPQC)',
+        component: 'AbnormalEventList'
+    },
 
-    // 异常事件详情页 (新增)
-    '/qms/abnormal/detail/:id': load(() => import('./AbnormalEventDetail.jsx')),
+    // 不合格品 (NCR)
+    {
+        path: '/qms/non-conforming',
+        title: '不合格品管理',
+        component: 'NonConformingList'
+    },
+    {
+        path: '/qms/non-conforming/:id',
+        title: '不合格品详情',
+        component: 'NonConformingDetail'
+    },
 
-    // 如果你有不合格品处置单
-    '/qms/ncr/list': load(() => import('./NonConformingList.jsx')),
+    // 异常事件
+    {
+        path: '/qms/abnormal',
+        title: '异常事件',
+        component: 'AbnormalEventList'
+    },
+    {
+        path: '/qms/abnormal/:id',
+        title: '异常事件详情',
+        component: 'AbnormalEventDetail'
+    },
 
-    '/qms/ncr/detail/:id': load(() => import('./NonConformingDetail.jsx')),
+    // 基础设置 (补充)
+    {
+        path: '/qms/defect',
+        title: '缺陷定义',
+        component: 'DefectDefinitionList'
+    },
+    {
+        path: '/qms/defect/:id',
+        title: '缺陷定义详情',
+        component: 'DefectDefinitionDetail'
+    },
+    {
+        path: '/qms/standard',
+        title: '检验标准',
+        component: 'IqcStandardList'
+    },
+    {
+        path: '/qms/standard/:id',
+        title: '检验标准详情',
+        component: 'IqcStandardDetail'
+    },
 
-
-    // [新增] 进料标准
-    '/qms/iqc/standard': load(() => import('./IqcStandardList.jsx')),
-
-    '/qms/iqc/standard/detail/:id': load(() => import('./IqcStandardDetail.jsx')),
-
-    // [新增] 进料检验记录
-    '/qms/iqc/record': load(() => import('./IqcRecordList.jsx')),
-
-    '/qms/iqc/record/detail/:id': load(() => import('./IqcRecordDetail.jsx')),
-
-    '/qms/iqc/rule': load(() => import('./IqcRuleList.jsx')),
-    '/qms/iqc/issue': load(() => import('./DefectDefinitionList.jsx')), // 假设缺陷定义暂未开发
-};
+    // 追溯
+    {
+        path: '/qms/trace',
+        title: '全链路追溯',
+        component: 'NonConformingList'
+    }
+];

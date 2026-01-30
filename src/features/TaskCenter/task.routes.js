@@ -1,8 +1,11 @@
-import React from 'react';
-const load = (loader) => React.lazy(loader);
-
-export default {
-    // 待办与已办复用同一个组件
-    '/flow/todo': load(() => import('./TaskCenter.jsx')),
-    '/flow/done': load(() => import('./TaskCenter.jsx'))
-};
+/**
+ * File: src/features/TaskCenter/task.routes.js
+ * 对应 menu.json: "我的待办"
+ */
+export default [
+    {
+        path: '/task/todo',
+        title: '我的待办',
+        component: 'TaskCenter'
+    }
+];

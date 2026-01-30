@@ -1,0 +1,46 @@
+[
+  {
+    "id": "U001",
+    "username": "admin",
+    "name": "系统管理员",
+    "department": "IT部",
+    "role": "ADMIN",
+    "phone": "13800138000",
+    "email": "admin@whjh.com",
+    "status": "启用",
+    "createTime": "2023-01-01"
+  },
+  {
+    "id": "U002",
+    "username": "zhangsan",
+    "name": "张三",
+    "department": "生产部",
+    "role": "MANAGER",
+    "phone": "13900001111",
+    "email": "zhangsan@whjh.com",
+    "status": "启用",
+    "createTime": "2023-03-15"
+  },
+  {
+    "id": "U003",
+    "username": "lisi",
+    "name": "李四",
+    "department": "质检部",
+    "role": "QC",
+    "phone": "13900002222",
+    "email": "lisi@whjh.com",
+    "status": "停用",
+    "createTime": "2023-06-20"
+  },
+  {
+    "id": "U004",
+    "username": "wangwu",
+    "name": "王五",
+    "department": "仓储部",
+    "role": "OPERATOR",
+    "phone": "13900003333",
+    "email": "wangwu@whjh.com",
+    "status": "启用",
+    "createTime": "2023-07-10"
+  }
+]

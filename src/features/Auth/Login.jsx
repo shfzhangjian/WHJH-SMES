@@ -1,166 +1,133 @@
 /**
- * @file: src/features/Auth/Login.jsx
- * @version: v8.2 Demo (Jiehe Tech)
- * @description: 捷和科技演示登录页 - 修复潜在的 Context 调用问题
+ * File: src/features/Auth/Login.jsx
+ * Description: 基于 Ant Design + UnoCSS 重构的登录页面。
+ * 升级点：
+ * 1. 使用 Antd Form 实现用户名密码校验。
+ * 2. 接入 AppContext.login 方法，调用 Service 层进行登录。
+ * 3. 采用现代化左右分栏布局：左侧品牌图，右侧登录框。
+ * Changelog:
+ * - 2026-01-29 [System]: 重构为 Ant Design 版本。
  */
 
-import React, { useState, useContext } from 'react';
-import { AppContext } from '../../context/AppContext.jsx';
-import { User, Lock, Loader2, ChevronDown } from 'lucide-react';
-import logoImg from '../../assets/logo.jpg';
-import '../../styles/login.css';
+import React, { useState } from 'react';
+import { Form, Input, Button, Checkbox, message, theme } from 'antd';
+import { UserOutlined, LockOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../../context/AppContext.jsx';
 
-// 演示角色配置
-const DEMO_ROLES = [
-    { key: '', name: '--- 请选择演示账号 ---', role: '', desc: '' },
-    { key: 'plan01', name: '李计划', role: '计划员', desc: '生产排程与全局监控' },
-    { key: 'melt01', name: '张熔炼', role: '熔炼工', desc: '投料与铝汤配送' },
-    { key: 'cast01', name: '王班长', role: '压铸班长', desc: '开工互锁与报工' },
-    { key: 'op_cnc', name: '刘机加', role: '操作工', desc: '机加赋码与流转' },
-    { key: 'qc01',   name: '赵质检', role: 'IPQC',   desc: '过程质量检验' },
-    { key: 'wh01',   name: '孙仓管', role: '仓管主管', desc: '出入库与预警' },
-    { key: 'mgr01',  name: '钱经理', role: '生产总监', desc: '经营决策与AI调度' },
-    { key: 'eng01',  name: '吴专家', role: '工程师', desc: '工艺与知识库' },
-    { key: 'admin',  name: '管理员', role: '系统管理', desc: '系统配置与维护' },
-];
+// 引入 logo 图片 (使用原项目资源)
+import logoUrl from '../../assets/logo.jpg';
 
-const Login = () => {
-    // 确保从 Context 中获取 loading 状态，避免重复点击
-    const { login, loading } = useContext(AppContext);
-    const [formData, setFormData] = useState({ username: '', password: '' });
-    const [errorMsg, setErrorMsg] = useState('');
+export default function Login() {
+    const navigate = useNavigate();
+    const { login } = useAppContext();
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setErrorMsg('');
-        if (!formData.username || !formData.password) {
-            setErrorMsg('请输入账号和密码');
-            return;
-        }
+    const { token: { colorPrimary } } = theme.useToken();
 
-        try {
-            const res = await login(formData.username, formData.password);
-            if (!res.success) {
-                setErrorMsg(res.message);
-            }
-        } catch (error) {
-            console.error("Login execution error:", error);
-            setErrorMsg("系统错误，请重试");
-        }
-    };
-
-    const handleSelectChange = (e) => {
-        const selectedKey = e.target.value;
-        if (selectedKey) {
-            setFormData({ username: selectedKey, password: '123' });
+    const onFinish = async (values) => {
+        setLoading(true);
+        // 调用 Context 中的 login 方法 (它内部会调用 AuthService)
+        const success = await login(values.username, values.password);
+        if (success) {
+            navigate('/dashboard');
         } else {
-            setFormData({ username: '', password: '' });
+            // login 方法内部已经处理了 message.error，这里只需要停止 loading
         }
+        setLoading(false);
     };
 
     return (
-        <div className="login-container" style={{
-            backgroundImage: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh'
-        }}>
-            <div className="login-content" style={{
-                background: '#fff', padding: '40px', borderRadius: '12px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.1)', width: '420px', maxWidth: '90%'
-            }}>
-                {/* Header */}
-                <div className="login-header" style={{ textAlign: 'center', marginBottom: '30px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px' }}>
-                        <img src={logoImg} alt="Logo" style={{ width: '48px', height: '48px', borderRadius: '4px', marginRight: '12px' }} />
-                        <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#333', margin: 0 }}>捷和科技 MES系统</h1>
+        <div className="min-h-screen w-full flex bg-gray-50">
+            {/* 左侧：品牌展示区 (在移动端隐藏) */}
+            <div
+                className="hidden lg:flex lg:w-1/2 relative bg-cover bg-center items-center justify-center"
+                style={{
+                    // 使用深蓝色渐变背景，模拟工业科技感
+                    background: `linear-gradient(135deg, #001529 0%, #003a8c 100%)`
+                }}
+            >
+                <div className="z-10 text-white text-center p-12">
+                    <div className="mb-8 flex justify-center">
+                        <img src={logoUrl} alt="Logo" className="h-20 w-auto"/>
                     </div>
-                    <p style={{ color: '#666', fontSize: '12px', margin: 0 }}>JIEHE TECH Manufacturing Execution System</p>
+                    <h1 className="text-4xl font-bold mb-6 tracking-wide">智能制造执行系统</h1>
+                    <p className="text-lg opacity-80 max-w-md mx-auto leading-relaxed">
+                        连接人、机、料、法、环，构建捷和科技透明化数字工厂。
+                    </p>
+                    {/* 装饰性元素 */}
+                    <div className="mt-12 flex justify-center gap-4 opacity-60">
+                        <div className="px-4 py-2 border border-white/30 rounded-full text-sm">实时监控</div>
+                        <div className="px-4 py-2 border border-white/30 rounded-full text-sm">质量追溯</div>
+                        <div className="px-4 py-2 border border-white/30 rounded-full text-sm">智能排产</div>
+                    </div>
                 </div>
+                {/* 背景纹理 (可选) */}
+                <div className="absolute inset-0 bg-black/10"></div>
+            </div>
 
-                {/* Form */}
-                <form onSubmit={handleSubmit}>
-                    {errorMsg && (
-                        <div style={{
-                            background: '#fff2f0', border: '1px solid #ffccc7', color: '#ff4d4f',
-                            padding: '8px 12px', borderRadius: '4px', marginBottom: '16px', fontSize: '13px'
-                        }}>
-                            {errorMsg}
+            {/* 右侧：登录表单区 */}
+            <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
+                <div className="w-full max-w-md bg-white p-8 sm:p-12 rounded-2xl shadow-xl border border-gray-100">
+                    <div className="mb-10 text-center lg:text-left">
+                        <h2 className="text-3xl font-bold text-gray-800 mb-2">欢迎登录</h2>
+                        <p className="text-gray-500">请输入您的账号和密码访问系统</p>
+                    </div>
+
+                    <Form
+                        name="login_form"
+                        initialValues={{ remember: true, username: 'admin' }} // 方便演示预填
+                        onFinish={onFinish}
+                        layout="vertical"
+                        size="large"
+                    >
+                        <Form.Item
+                            name="username"
+                            rules={[{ required: true, message: '请输入用户名!' }]}
+                        >
+                            <Input
+                                prefix={<UserOutlined className="text-gray-400" />}
+                                placeholder="用户名 (admin)"
+                            />
+                        </Form.Item>
+
+                        <Form.Item
+                            name="password"
+                            rules={[{ required: true, message: '请输入密码!' }]}
+                        >
+                            <Input.Password
+                                prefix={<LockOutlined className="text-gray-400" />}
+                                placeholder="密码 (123)"
+                            />
+                        </Form.Item>
+
+                        <div className="flex justify-between items-center mb-6">
+                            <Form.Item name="remember" valuePropName="checked" noStyle>
+                                <Checkbox>记住我</Checkbox>
+                            </Form.Item>
+                            <a className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                忘记密码?
+                            </a>
                         </div>
-                    )}
 
-                    {/* 快速选择下拉框 */}
-                    <div className="form-group" style={{ marginBottom: '20px' }}>
-                        <div style={{ position: 'relative' }}>
-                            <select
-                                className="form-select"
-                                onChange={handleSelectChange}
-                                value={formData.username}
-                                style={{
-                                    width: '100%', padding: '10px 10px 10px 12px', borderRadius: '4px',
-                                    border: '1px dashed #1890ff', outline: 'none', fontSize: '14px',
-                                    backgroundColor: '#f0f7ff', color: '#1890ff', cursor: 'pointer',
-                                    appearance: 'none'
-                                }}
+                        <Form.Item>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={loading}
+                                className="w-full h-12 text-base font-medium rounded-lg"
+                                style={{ background: colorPrimary }}
                             >
-                                {DEMO_ROLES.map(role => (
-                                    <option key={role.key} value={role.key}>
-                                        {role.name} {role.role ? `(${role.role})` : ''} {role.desc ? `- ${role.desc}` : ''}
-                                    </option>
-                                ))}
-                            </select>
-                            <ChevronDown size={16} color="#1890ff" style={{ position: 'absolute', right: '12px', top: '12px', pointerEvents: 'none' }} />
-                        </div>
+                                登 录
+                            </Button>
+                        </Form.Item>
+                    </Form>
+
+                    <div className="mt-8 text-center text-sm text-gray-400">
+                        <SafetyCertificateOutlined className="mr-1" /> 安徽学府科技 · 技术支持
                     </div>
-
-                    <div className="form-group" style={{ marginBottom: '16px' }}>
-                        <div style={{ position: 'relative' }}>
-                            <User size={18} color="#999" style={{ position: 'absolute', left: '12px', top: '10px' }} />
-                            <input
-                                type="text"
-                                className="form-input"
-                                placeholder="用户名 / 工号"
-                                value={formData.username}
-                                onChange={e => setFormData({...formData, username: e.target.value})}
-                                style={{
-                                    width: '100%', padding: '10px 10px 10px 36px', borderRadius: '4px',
-                                    border: '1px solid #d9d9d9', outline: 'none', fontSize: '14px'
-                                }}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="form-group" style={{ marginBottom: '24px' }}>
-                        <div style={{ position: 'relative' }}>
-                            <Lock size={18} color="#999" style={{ position: 'absolute', left: '12px', top: '10px' }} />
-                            <input
-                                type="password"
-                                className="form-input"
-                                placeholder="密码 (默认 123)"
-                                value={formData.password}
-                                onChange={e => setFormData({...formData, password: e.target.value})}
-                                style={{
-                                    width: '100%', padding: '10px 10px 10px 36px', borderRadius: '4px',
-                                    border: '1px solid #d9d9d9', outline: 'none', fontSize: '14px'
-                                }}
-                            />
-                        </div>
-                    </div>
-
-                    <button type="submit" disabled={loading} style={{
-                        width: '100%', padding: '10px', background: '#1890ff', color: '#fff',
-                        border: 'none', borderRadius: '4px', cursor: loading ? 'not-allowed' : 'pointer',
-                        fontSize: '16px', fontWeight: '500', display: 'flex', justifyContent: 'center', alignItems: 'center'
-                    }}>
-                        {loading ? <Loader2 className="animate-spin" size={20} /> : '登 录 系 统'}
-                    </button>
-                </form>
-
-                {/* Footer */}
-                <div style={{ marginTop: '30px', textAlign: 'center', fontSize: '12px', color: '#bbb' }}>
-                    © 2026 捷和科技 (JieHe Tech)
                 </div>
             </div>
         </div>
     );
-};
-
-export default Login;
+}

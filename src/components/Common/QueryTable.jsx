@@ -1,152 +1,237 @@
-import React, { useState, useEffect } from 'react';
-import '../../styles/components.css';
+/**
+ * File: src/components/Common/QueryTable.jsx
+ * Description: 基于 Ant Design 重构的通用查询表格组件。
+ * 集成 SearchForm (搜索区域) + Toolbar (工具栏) + Table (数据表格) + Pagination (分页)。
+ * 通过配置化方式快速生成标准化的列表页面。
+ * Changelog:
+ * - 2026-01-29 [System]: 重构为 Ant Design 版本 (v5)。
+ * 1. 使用 antd Table 替换原生 HTML table。
+ * 2. 使用 antd Form 替换原生搜索栏。
+ * 3. 增加 Card 容器提升视觉层级。
+ * 4. 自动适配 columns 中的 render 方法。
+ * - 2026-01-29 [System]: 引入 UnoCSS 并实现分页栏固定底部。
+ * 1. 将 Pagination 组件独立出来，置于表格下方。
+ * 2. 使用 sticky bottom-0 实现分页栏吸底效果。
+ * 3. 使用 UnoCSS 类名优化布局。
+ */
+
+import React, { useEffect } from 'react';
+import {
+    Table,
+    Form,
+    Input,
+    Select,
+    Button,
+    Space,
+    Card,
+    DatePicker,
+    Pagination,
+    theme
+} from 'antd';
+import {
+    SearchOutlined,
+    ReloadOutlined,
+    SyncOutlined
+} from '@ant-design/icons';
+import PropTypes from 'prop-types';
+
+const { RangePicker } = DatePicker;
+const { Option } = Select;
 
 /**
- * 通用查询表格组件
- * @param {Array} columns - 列定义 [{ title, dataIndex, width, render, fixed: 'left'|'right' }]
- * @param {Array} dataSource - 数据源
- * @param {Object} pagination - 分页对象 { current, pageSize, total }
- * @param {Function} onPageChange - 分页回调 (page, pageSize) => {}
- * @param {Boolean} rowSelection - 是否开启行选择
- * @param {Function} onSelectChange - 选择回调 (selectedRowKeys, selectedRows) => {}
- * @param {Boolean} loading - 加载状态
+ * QueryTable 通用查询表格
+ * @param {Object} props
+ * @param {Array} props.columns - 表格列定义 (兼容 Antd columns 定义，也兼容旧版 {label, key})
+ * @param {Array} props.dataSource - 表格数据源
+ * @param {Object} props.pagination - 分页配置 { current, pageSize, total }
+ * @param {Array} props.queryFields - 搜索表单字段配置
+ * @param {boolean} props.loading - 表格加载状态
+ * @param {string} props.title - 表格标题
+ * @param {Function} props.onSearch - 搜索回调 (values) => void
+ * @param {Function} props.onRefresh - 刷新回调 () => void
+ * @param {Function} props.onPageChange - 分页变化回调 (page, pageSize) => void
+ * @param {Function} props.renderToolBar - 渲染工具栏按钮区域 () => ReactNode
+ * @param {string} props.rowKey - 数据主键，默认为 'id'
  */
-const QueryTable = ({
-                        columns = [],
-                        dataSource = [],
-                        pagination,
-                        onPageChange,
-                        rowSelection = false,
-                        onSelectChange,
-                        loading = false,
-                        rowKey = 'id'
-                    }) => {
-    const [selectedKeys, setSelectedKeys] = useState([]);
+export default function QueryTable({
+                                       columns = [],
+                                       dataSource = [],
+                                       pagination = { current: 1, pageSize: 10, total: 0 },
+                                       queryFields = [],
+                                       loading = false,
+                                       title,
+                                       onSearch,
+                                       onRefresh,
+                                       onPageChange,
+                                       renderToolBar,
+                                       rowKey = 'id'
+                                   }) {
+    const [form] = Form.useForm();
+    const { token } = theme.useToken();
 
-    // 处理全选
-    const handleSelectAll = (e) => {
-        if (e.target.checked) {
-            const allKeys = dataSource.map(item => item[rowKey]);
-            setSelectedKeys(allKeys);
-            if(onSelectChange) onSelectChange(allKeys, dataSource);
-        } else {
-            setSelectedKeys([]);
-            if(onSelectChange) onSelectChange([], []);
+    // 搜索处理
+    const handleSearch = (values) => {
+        // 过滤掉 undefined/null 的查询值
+        const params = {};
+        Object.keys(values).forEach(key => {
+            if (values[key] !== undefined && values[key] !== null && values[key] !== '') {
+                params[key] = values[key];
+            }
+        });
+
+        if (onSearch) {
+            // 搜索时重置回第一页
+            onSearch({ ...params, current: 1 });
         }
     };
 
-    // 处理单选
-    const handleSelectRow = (key, record, checked) => {
-        let newKeys = [];
-        if (checked) {
-            newKeys = [...selectedKeys, key];
-        } else {
-            newKeys = selectedKeys.filter(k => k !== key);
-        }
-        setSelectedKeys(newKeys);
-        if(onSelectChange) {
-            const newRows = dataSource.filter(item => newKeys.includes(item[rowKey]));
-            onSelectChange(newKeys, newRows);
+    // 重置处理
+    const handleReset = () => {
+        form.resetFields();
+        if (onSearch) {
+            onSearch({ current: 1 });
         }
     };
 
-    const isAllSelected = dataSource.length > 0 && selectedKeys.length === dataSource.length;
-    const isIndeterminate = selectedKeys.length > 0 && selectedKeys.length < dataSource.length;
+    // 分页变化处理
+    const handlePaginationChange = (page, pageSize) => {
+        if (onPageChange) {
+            onPageChange(page, pageSize);
+        }
+    };
+
+    // 渲染搜索表单项
+    const renderSearchItem = (field) => {
+        const commonProps = {
+            placeholder: field.placeholder,
+            style: { width: field.width || 180 },
+            allowClear: true,
+            ...field.props
+        };
+
+        switch (field.type) {
+            case 'select':
+                return (
+                    <Select {...commonProps} placeholder={field.placeholder || '请选择'}>
+                        {field.options?.map((opt, idx) => (
+                            <Option key={opt.value || idx} value={opt.value}>{opt.label}</Option>
+                        ))}
+                    </Select>
+                );
+            case 'date':
+                return <DatePicker {...commonProps} className="w-full" />;
+            case 'dateRange':
+                return <RangePicker {...commonProps} className="w-60" />;
+            default:
+                return <Input {...commonProps} placeholder={field.placeholder || '请输入'} />;
+        }
+    };
+
+    // 适配列定义
+    const antdColumns = columns.map(col => ({
+        ...col,
+        title: col.title || col.label,
+        dataIndex: col.dataIndex || col.key,
+        key: col.key || col.dataIndex,
+        align: col.align || 'left',
+        render: col.render
+    }));
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            {/* 表格主体 */}
-            <div className="q-table-wrapper">
-                {loading && (
-                    <div style={{position:'absolute', inset:0, background:'rgba(255,255,255,0.6)', zIndex:50, display:'flex', alignItems:'center', justifyContent:'center'}}>
-                        <i className="ri-loader-4-line spin" style={{fontSize:'24px', color:'#1890ff'}}></i>
+        <div className="query-table-container flex flex-col gap-4">
+            {/* 1. 搜索区域 */}
+            {queryFields && queryFields.length > 0 && (
+                <Card
+                    bordered={false}
+                    className="rounded-lg mb-0"
+                    bodyStyle={{ padding: '24px 24px 0 24px' }}
+                >
+                    <Form
+                        form={form}
+                        layout="inline"
+                        onFinish={handleSearch}
+                        className="flex flex-wrap gap-y-4"
+                    >
+                        {queryFields.map((field) => (
+                            <Form.Item
+                                key={field.name}
+                                name={field.name}
+                                label={field.label}
+                            >
+                                {renderSearchItem(field)}
+                            </Form.Item>
+                        ))}
+                        <Form.Item>
+                            <Space>
+                                <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
+                                    查询
+                                </Button>
+                                <Button onClick={handleReset} icon={<ReloadOutlined />}>
+                                    重置
+                                </Button>
+                            </Space>
+                        </Form.Item>
+                    </Form>
+                </Card>
+            )}
+
+            {/* 2. 表格区域 */}
+            <Card
+                bordered={false}
+                bodyStyle={{ padding: 0 }}
+                className="rounded-lg flex-1 overflow-hidden"
+            >
+                {/* 工具栏和标题 */}
+                <div className="px-6 py-4 flex justify-between items-center border-b border-gray-100">
+                    <div className="text-base font-medium">
+                        {title}
+                    </div>
+                    <Space>
+                        {renderToolBar && renderToolBar()}
+                        {onRefresh && (
+                            <Button
+                                icon={<SyncOutlined />}
+                                onClick={onRefresh}
+                                type="text"
+                                title="刷新"
+                            />
+                        )}
+                    </Space>
+                </div>
+
+                {/* Antd Table - 关闭内置分页 */}
+                <Table
+                    rowKey={rowKey}
+                    loading={loading}
+                    columns={antdColumns}
+                    dataSource={dataSource}
+                    pagination={false}
+                    size="middle"
+                />
+
+                {/* 独立分页栏 - 固定在底部 */}
+                {pagination && (
+                    <div className="sticky bottom-0 z-10 bg-white px-6 py-4 border-t border-gray-100 flex justify-end shadow-[0_-2px_8px_rgba(0,0,0,0.02)]">
+                        <Pagination
+                            {...pagination}
+                            showSizeChanger
+                            showQuickJumper
+                            showTotal={(total) => `共 ${total} 条`}
+                            onChange={handlePaginationChange}
+                        />
                     </div>
                 )}
-                <table className="q-table">
-                    <thead>
-                    <tr>
-                        {rowSelection && (
-                            <th style={{ width: '40px', textAlign: 'center' }} className="fixed-left">
-                                <input
-                                    type="checkbox"
-                                    checked={isAllSelected}
-                                    ref={input => { if(input) input.indeterminate = isIndeterminate; }}
-                                    onChange={handleSelectAll}
-                                />
-                            </th>
-                        )}
-                        {columns.map((col, idx) => (
-                            <th
-                                key={col.key || col.dataIndex || idx}
-                                style={{ width: col.width, textAlign: col.align || 'left' }}
-                                className={col.fixed ? `fixed-${col.fixed}` : ''}
-                            >
-                                {col.title}
-                            </th>
-                        ))}
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {dataSource.length > 0 ? dataSource.map((record, rIdx) => {
-                        const key = record[rowKey] || rIdx;
-                        const isSelected = selectedKeys.includes(key);
-                        return (
-                            <tr key={key} style={{ background: isSelected ? '#e6f7ff' : undefined }}>
-                                {rowSelection && (
-                                    <td style={{ textAlign: 'center' }} className="fixed-left">
-                                        <input
-                                            type="checkbox"
-                                            checked={isSelected}
-                                            onChange={(e) => handleSelectRow(key, record, e.target.checked)}
-                                        />
-                                    </td>
-                                )}
-                                {columns.map((col, cIdx) => (
-                                    <td
-                                        key={col.key || col.dataIndex || cIdx}
-                                        style={{ textAlign: col.align || 'left' }}
-                                        className={col.fixed ? `fixed-${col.fixed}` : ''}
-                                    >
-                                        {col.render ? col.render(record[col.dataIndex], record, rIdx) : record[col.dataIndex]}
-                                    </td>
-                                ))}
-                            </tr>
-                        );
-                    }) : (
-                        <tr>
-                            <td colSpan={columns.length + (rowSelection ? 1 : 0)} style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-                                暂无数据
-                            </td>
-                        </tr>
-                    )}
-                    </tbody>
-                </table>
-            </div>
-
-            {/* 分页栏 */}
-            {pagination && (
-                <div className="q-pagination">
-                    <div style={{ fontSize: '12px', color: '#999' }}>
-                        共 {pagination.total} 条记录
-                        {rowSelection && selectedKeys.length > 0 && <span style={{marginLeft:'10px', color:'#1890ff'}}>已选 {selectedKeys.length} 项</span>}
-                    </div>
-                    <div style={{ display: 'flex', gap: '5px' }}>
-                        <button
-                            className="btn-page small"
-                            disabled={pagination.current === 1}
-                            onClick={() => onPageChange(pagination.current - 1, pagination.pageSize)}
-                        >上一页</button>
-                        <span style={{ fontSize: '12px', padding: '2px 8px' }}>{pagination.current}</span>
-                        <button
-                            className="btn-page small"
-                            disabled={pagination.current * pagination.pageSize >= pagination.total}
-                            onClick={() => onPageChange(pagination.current + 1, pagination.pageSize)}
-                        >下一页</button>
-                    </div>
-                </div>
-            )}
+            </Card>
         </div>
     );
-};
+}
 
-export default QueryTable;
+QueryTable.propTypes = {
+    columns: PropTypes.array.isRequired,
+    dataSource: PropTypes.array,
+    queryFields: PropTypes.array,
+    loading: PropTypes.bool,
+    title: PropTypes.string,
+    onSearch: PropTypes.func,
+    renderToolBar: PropTypes.func,
+};

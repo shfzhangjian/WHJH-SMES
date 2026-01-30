@@ -1,74 +1,133 @@
-// 现有组件导入
-import Dashboard from '../features/Dashboard/Dashboard';
-import OrgList from '../features/System/OrgList';
-import UserList from '../features/System/UserList';
-import RoleList from '../features/System/RoleList';
-import MenuList from '../features/System/MenuList';
-import MaterialList from '../features/Production/MaterialList';
-import BOMList from '../features/Production/BOMList';
-import FactoryModelList from '../features/Production/FactoryModelList';
-import ProductionOrderList from '../features/Production/ProductionOrderList';
-import PlanningCenter from '../features/Planning/PlanningCenter';
-import WorkOrderExecution from '../features/Production/WorkOrderExecution';
-import MESExecutionDashboard from '../features/Production/MESExecutionDashboard';
-import IqcRecordList from '../features/QMES/IqcRecordList';
-import NonConformingList from '../features/QMES/NonConformingList';
-import Construction from '../features/System/Construction';
-import ComponentDemo from '../features/demo/ComponentDemo';
-import WorkCalendar from '../features/Production/WorkCalendar';
-import AIAgent from '../features/AIAgent/AIAgent';
-import TaskCenter from '../features/TaskCenter/TaskCenter'; // 假设有任务中心组件，或者用Demo代替
+/**
+ * File: src/router/componentMap.jsx
+ * Description: 路由组件映射表。
+ * 修复：补全所有 Detail 详情页组件和缺失的 List 组件，支持详情路由跳转。
+ */
 
-// 路由组件映射表
+// Dashboard
+import Dashboard from '../features/Dashboard/Dashboard.jsx';
+
+// Production
+import FactoryModelList from '../features/Production/FactoryModelList.jsx';
+import FactoryModelDetail from '../features/Production/FactoryModelDetail.jsx'; // +Detail
+import ProductList from '../features/Production/ProductList.jsx';
+import ProductDetail from '../features/Production/ProductDetail.jsx'; // +Detail
+import BOMList from '../features/Production/BOMList.jsx';
+import ProcessRouteList from '../features/Production/ProcessRouteList.jsx';
+import ProcessRouteDetail from '../features/Production/ProcessRouteDetail.jsx'; // +Detail
+import ProductionOrderList from '../features/Production/ProductionOrderList.jsx';
+import ProductionOrderDetail from '../features/Production/ProductionOrderDetail.jsx'; // +Detail
+import WorkOrderExecution from '../features/Production/WorkOrderExecution.jsx';
+import MESExecutionDashboard from '../features/Production/MESExecutionDashboard.jsx';
+import MaterialList from '../features/Production/MaterialList.jsx';
+import WorkCalendar from '../features/Production/WorkCalendar.jsx';
+
+// Quality
+import IqcRecordList from '../features/QMES/IqcRecordList.jsx';
+import IqcRecordDetail from '../features/QMES/IqcRecordDetail.jsx'; // +Detail
+import NonConformingList from '../features/QMES/NonConformingList.jsx';
+import NonConformingDetail from '../features/QMES/NonConformingDetail.jsx'; // +Detail
+import AbnormalEventList from '../features/QMES/AbnormalEventList.jsx';
+import AbnormalEventDetail from '../features/QMES/AbnormalEventDetail.jsx'; // +Detail
+import DefectDefinitionList from '../features/QMES/DefectDefinitionList.jsx'; // +List
+import DefectDefinitionDetail from '../features/QMES/DefectDefinitionDetail.jsx'; // +Detail
+import IqcStandardList from '../features/QMES/IqcStandardList.jsx'; // +List
+import IqcStandardDetail from '../features/QMES/IqcStandardDetail.jsx'; // +Detail
+import IqcRuleList from '../features/QMES/IqcRuleList.jsx'; // +List
+import IqcRuleDetail from '../features/QMES/IqcRuleDetail.jsx'; // +Detail
+
+// Planning
+import PlanningCenter from '../features/Planning/PlanningCenter.jsx';
+
+// Business (供应链)
+import PartnerList from '../features/Business/PartnerList.jsx';
+import PartnerDetail from '../features/Business/PartnerDetail.jsx'; // +Detail
+import BrandList from '../features/Business/BrandList.jsx';
+
+// System
+import UserList from '../features/System/UserList.jsx';
+import UserDetail from '../features/System/UserDetail.jsx'; // +Detail
+import RoleList from '../features/System/RoleList.jsx';
+import RoleDetail from '../features/System/RoleDetail.jsx'; // +Detail
+import MenuList from '../features/System/MenuList.jsx';
+import MenuDetail from '../features/System/MenuDetail.jsx'; // +Detail
+import OrgList from '../features/System/OrgList.jsx';
+import OrgDetail from '../features/System/OrgDetail.jsx'; // +Detail
+import DutyList from '../features/System/DutyList.jsx'; // +List
+import DutyDetail from '../features/System/DutyDetail.jsx'; // +Detail
+import InfoSystemList from '../features/System/InfoSystemList.jsx'; // +List
+
+// Task
+import TaskCenter from '../features/TaskCenter/TaskCenter.jsx';
+
+// Demo & AI
+import AIAgent from '../features/AIAgent/AIAgent.jsx';
+import ComponentDemo from '../features/demo/ComponentDemo.jsx';
+
 const componentMap = {
-    // === Dashboard & Portal ===
-    '/dashboard/main': Dashboard,
-    '/task/todo': (props) => <ComponentDemo {...props} title="我的待办任务" />, // 个人门户-待办
+    // --- Dashboard ---
+    'Dashboard': Dashboard,
 
-    // === 基础与主数据 ===
-    '/system/org': OrgList,
-    '/system/user': UserList,
-    '/system/role': RoleList,
-    '/system/menu': MenuList,
-    '/planning/calendar': WorkCalendar,
-    '/production/material': MaterialList,
-    '/production/bom': BOMList,
-    '/production/factory-model': FactoryModelList,
+    // --- Production ---
+    'FactoryModelList': FactoryModelList,
+    'FactoryModelDetail': FactoryModelDetail,
+    'ProductList': ProductList,
+    'ProductDetail': ProductDetail,
+    'BOMList': BOMList,
+    'ProcessRouteList': ProcessRouteList,
+    'ProcessRouteDetail': ProcessRouteDetail,
+    'ProductionOrderList': ProductionOrderList,
+    'ProductionOrderDetail': ProductionOrderDetail,
+    'WorkOrderExecution': WorkOrderExecution,
+    'MESExecutionDashboard': MESExecutionDashboard,
+    'MaterialList': MaterialList,
+    'WorkCalendar': WorkCalendar,
 
-    // === 生产管理中心 ===
-    '/production/order': ProductionOrderList,
-    '/planning/center': PlanningCenter, // APS排程
+    // --- Quality ---
+    'IqcRecordList': IqcRecordList,
+    'IqcRecordDetail': IqcRecordDetail,
+    'NonConformingList': NonConformingList,
+    'NonConformingDetail': NonConformingDetail,
+    'AbnormalEventList': AbnormalEventList,
+    'AbnormalEventDetail': AbnormalEventDetail,
+    'DefectDefinitionList': DefectDefinitionList,
+    'DefectDefinitionDetail': DefectDefinitionDetail,
+    'IqcStandardList': IqcStandardList,
+    'IqcStandardDetail': IqcStandardDetail,
+    'IqcRuleList': IqcRuleList,
+    'IqcRuleDetail': IqcRuleDetail,
 
-    // 生产执行 (复用 WorkOrderExecution 或使用 Construction 占位)
-    '/production/execution/melt': (props) => <WorkOrderExecution {...props} title="熔炼作业执行终端" mode="melt" />,
-    '/production/execution/cast': (props) => <WorkOrderExecution {...props} title="压铸作业执行终端" mode="cast" />,
-    '/production/execution/cnc': (props) => <WorkOrderExecution {...props} title="机加作业执行终端" mode="cnc" />,
+    // --- Planning ---
+    'PlanningCenter': PlanningCenter,
 
-    '/production/dashboard': MESExecutionDashboard, // 全局监控
-    '/production/trace/wo': (props) => <ComponentDemo {...props} title="工单全流程追踪" />,
-    '/production/andon': (props) => <ComponentDemo {...props} title="Andon异常监控看板" />,
+    // --- Business ---
+    'PartnerList': PartnerList,
+    'PartnerDetail': PartnerDetail,
+    'BrandList': BrandList,
 
-    // === 仓储物流 (Demo) ===
-    '/demo/wms/stock': (props) => <ComponentDemo {...props} title="库存现存量查询" />,
-    '/demo/wms/age': (props) => <ComponentDemo {...props} title="库龄预警分析" />,
-    '/demo/wms/in': (props) => <ComponentDemo {...props} title="入库作业PDA" />,
-    '/demo/wms/out': (props) => <ComponentDemo {...props} title="出库作业PDA" />,
+    // --- System ---
+    'UserList': UserList,
+    'UserDetail': UserDetail,
+    'RoleList': RoleList,
+    'RoleDetail': RoleDetail,
+    'MenuList': MenuList,
+    'MenuDetail': MenuDetail,
+    'OrgList': OrgList,
+    'OrgDetail': OrgDetail,
+    'DutyList': DutyList,
+    'DutyDetail': DutyDetail,
+    'InfoSystemList': InfoSystemList,
 
-    // === 质量管理 ===
-    '/qms/iqc-record': IqcRecordList,
-    '/qms/ipqc': (props) => <ComponentDemo {...props} title="过程检验(IPQC)" />,
-    '/qms/trace': (props) => <ComponentDemo {...props} title="全链路质量追溯" />,
-    '/qms/non-conforming': NonConformingList,
+    // --- Task ---
+    'TaskCenter': TaskCenter,
 
-    // === 设备与模具 (Demo) ===
-    '/demo/asset/mold': (props) => <ComponentDemo {...props} title="模具全生命周期管理" />,
-    '/demo/asset/equipment': (props) => <ComponentDemo {...props} title="设备资产台账" />,
+    // --- AI ---
+    'AIAgent': AIAgent,
 
-    // === 灯塔与AI ===
-    '/demo/ai/twin': (props) => <ComponentDemo {...props} title="工厂3D数字孪生驾驶舱" />,
-    '/ai/agent': AIAgent,
-    '/demo/ai/decision': (props) => <ComponentDemo {...props} title="AI调度决策中心" />,
-    '/demo/ai/kb': (props) => <ComponentDemo {...props} title="知识库管理" />,
+    // --- Demo ---
+    'ComponentDemo': ComponentDemo,
+    'WMSDemo': ComponentDemo,
+    'AssetDemo': ComponentDemo,
 };
 
 export default componentMap;

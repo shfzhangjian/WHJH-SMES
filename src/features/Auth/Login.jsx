@@ -30,7 +30,7 @@ export default function Login() {
         // 调用 Context 中的 login 方法 (它内部会调用 AuthService)
         const success = await login(values.username, values.password);
         if (success) {
-            navigate('/dashboard');
+            navigate('/dashboard/main');
         } else {
             // login 方法内部已经处理了 message.error，这里只需要停止 loading
         }
@@ -51,7 +51,7 @@ export default function Login() {
                     <div className="mb-8 flex justify-center">
                         <img src={logoUrl} alt="Logo" className="h-20 w-auto"/>
                     </div>
-                    <h1 className="text-4xl font-bold mb-6 tracking-wide">智能制造执行系统</h1>
+                    <h1 className="text-4xl font-bold mb-6 tracking-wide">捷和科技智能制造执行系统</h1>
                     <p className="text-lg opacity-80 max-w-md mx-auto leading-relaxed">
                         连接人、机、料、法、环，构建捷和科技透明化数字工厂。
                     </p>

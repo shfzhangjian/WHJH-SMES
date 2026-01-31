@@ -1,0 +1,56 @@
+[
+  {
+    "id": "R001",
+    "code": "SUPER_ADMIN",
+    "name": "超级管理员",
+    "category": "系统管理",
+    "count": 2,
+    "desc": "系统最高权限",
+    "status": "启用"
+  },
+  {
+    "id": "R002",
+    "code": "MGR",
+    "name": "部门经理",
+    "category": "系统管理",
+    "count": 5,
+    "desc": "各部门负责人",
+    "status": "启用"
+  },
+  {
+    "id": "R003",
+    "code": "PE",
+    "name": "工艺工程师",
+    "category": "生产管理",
+    "count": 12,
+    "desc": "负责BOM、工艺路线维护",
+    "status": "启用"
+  },
+  {
+    "id": "R004",
+    "code": "QC",
+    "name": "质检员",
+    "category": "质量管理",
+    "count": 8,
+    "desc": "负责IQC、IPQC、OQC",
+    "status": "启用"
+  },
+  {
+    "id": "R005",
+    "code": "WH",
+    "name": "仓管员",
+    "category": "仓储物流",
+    "count": 6,
+    "desc": "负责出入库操作",
+    "status": "启用"
+  },
+  {
+    "id": "R006",
+    "code": "PMC",
+    "name": "计划员",
+    "category": "生产管理",
+    "count": 3,
+    "desc": "负责生产计划排程",
+    "status": "启用"
+  }
+]

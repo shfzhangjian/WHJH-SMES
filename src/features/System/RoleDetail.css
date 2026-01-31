@@ -1,103 +1,112 @@
-/**
- * @file: src/features/System/RoleDetail.css
- * @description: 角色详情样式 (递归树版)
- */
-
+/* 权限树容器 */
 .role-perm-tree-wrapper {
     border: 1px solid #d9d9d9;
     border-radius: 4px;
-    padding: 10px 0; /* padding 移到内部节点 */
-    height: 450px;
+    background: #fff;
+    padding: 8px 0;
+    max-height: 400px;
     overflow-y: auto;
-    background: #fcfcfc;
 }
 
 /* 树节点行 */
+.perm-tree-node {
+    position: relative;
+    line-height: 1.5;
+}
+
+/* 节点内容行 */
 .perm-node-content {
     display: flex;
     align-items: center;
-    padding: 6px 0;
+    padding: 6px 12px;
     cursor: pointer;
-    transition: background 0.2s;
-    border-bottom: 1px solid transparent;
+    transition: background-color 0.2s;
 }
 
 .perm-node-content:hover {
-    background-color: #f0f7ff;
+    background-color: #f5f5f5;
 }
 
-/* 一级节点 (模块) 特殊样式 */
-.perm-node-content.level-0 {
-    background-color: #fafafa;
-    border-bottom: 1px solid #eee;
-    margin-top: 5px;
-    font-weight: 600;
-    color: #333;
-}
-.perm-node-content.level-0:first-child {
-    margin-top: 0;
-}
-
-/* 二级节点 (分组) */
-.perm-node-content.level-1 {
-    color: #555;
-    font-weight: 500;
-}
-
-/* 展开图标 */
+/* 展开/收起图标 */
 .perm-expand-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     margin-right: 4px;
     color: #999;
-    transition: transform 0.2s;
     cursor: pointer;
+    transition: transform 0.2s;
+    font-family: "RemixIcon", sans-serif; /* 确保识别 RemixIcon */
 }
 
-.perm-expand-icon.open {
+/* 展开状态旋转 */
+.perm-expand-icon.open i {
     transform: rotate(90deg);
-    color: #333;
 }
 
 .perm-expand-icon.hidden {
     visibility: hidden;
 }
 
-/* 复选框区域 */
+/* 复选框 Label */
 .perm-checkbox-label {
     display: flex;
     align-items: center;
-    gap: 8px;
     cursor: pointer;
-    user-select: none;
     flex: 1;
+    user-select: none;
 }
 
-.perm-checkbox-label input {
+.perm-checkbox-label input[type="checkbox"] {
+    margin-right: 8px;
     cursor: pointer;
     width: 16px;
     height: 16px;
-    accent-color: #1890ff;
+    accent-color: #1890ff; /* Ant Design 蓝色 */
 }
 
-/* 图标 */
+/* 节点图标 */
 .perm-node-icon {
+    margin-right: 8px;
     font-size: 16px;
     color: #666;
+    display: inline-flex;
+    align-items: center;
 }
 
-.level-0 .perm-node-icon {
-    color: #1890ff;
-}
-
+/* 节点标题 */
 .perm-node-title {
-    font-size: 13px;
+    font-size: 14px;
+    color: #333;
 }
 
-/* 连接线效果 (可选) */
-/* .perm-tree-node {
-    position: relative;
-} */
+/* 搜索工具栏样式 */
+.std-input {
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 4px 11px;
+    outline: none;
+    transition: all 0.3s;
+}
+
+.std-input:focus {
+    border-color: #40a9ff;
+    box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+/* 滚动条美化 */
+.role-perm-tree-wrapper::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.role-perm-tree-wrapper::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+.role-perm-tree-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}

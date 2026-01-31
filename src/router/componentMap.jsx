@@ -64,9 +64,17 @@ import TaskCenter from '../features/TaskCenter/TaskCenter.jsx';
 import AIAgent from '../features/AIAgent/AIAgent.jsx';
 import ComponentDemo from '../features/demo/ComponentDemo.jsx';
 
+// 导入计划模块组件
+import CalendarList from '../features/Planning/CalendarList.jsx';
+import ScheduleCenter from '../features/Planning/ScheduleCenter.jsx';
+
 const componentMap = {
     // --- Dashboard ---
     'Dashboard': Dashboard,
+
+    // 计划管理 (新增注册)
+    'CalendarList': CalendarList,
+    'ScheduleCenter': ScheduleCenter,
 
     // --- Production ---
     'FactoryModelList': FactoryModelList,

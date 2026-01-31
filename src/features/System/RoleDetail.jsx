@@ -1,329 +1,266 @@
 /**
- * @file: src/features/System/RoleDetail.jsx
- * @description: 角色与权限配置详情
- * - [Update] 使用递归组件渲染无限层级菜单权限树
- * - [Feature] 支持折叠/展开，支持父子级联选择
- * - [Feature] 新增菜单权限搜索过滤和只显示已选功能
+ * File: src/features/System/RoleDetail.jsx
+ * Description: 角色与权限配置详情。
+ * Note: 严格参考 UserDetail.jsx 架构 (SmartForm + BaseModal)。
+ * Update: 修复路径引用错误，使用 Ant Design 原生组件。
+ * Update: 使用 SysMenuService 返回的标准化 Tree Data，移除本地转换逻辑。
  */
 import React, { useState, useEffect, useMemo } from 'react';
-import BaseModal from '../../components/Common/BaseModal';
-import menuData from '../../data/menu.json'; // 引入真实菜单配置
-import '../../styles/sys-comm-detail.css'; // 引用公共详情样式
+import { Tree, Input, Switch, Empty, Spin } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
+// 修正引用路径，确保后缀正确
+import SmartForm from '../../components/Common/SmartForm.jsx';
+import BaseModal from '../../components/Common/BaseModal.jsx';
+import { SysMenuService } from '../../services/api/sysMenu.js';
 import './RoleDetail.css';
 
-// --- 递归树节点组件 ---
-const PermissionTreeNode = ({ node, level = 0, checkedKeys, onCheck, onExpand, expandedKeys }) => {
-    // 构造当前节点的唯一 Key (优先用 path，没有则用 id)
-    const nodeKey = node.path || node.id;
+// --- 权限选择器组件 (使用 Antd Tree) ---
+const PermissionSelector = ({ value = [], onChange }) => {
+    const [treeData, setTreeData] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [expandedKeys, setExpandedKeys] = useState([]);
+    const [autoExpandParent, setAutoExpandParent] = useState(true);
+    const [searchValue, setSearchValue] = useState('');
+    const [showCheckedOnly, setShowCheckedOnly] = useState(false);
 
-    // 判断当前节点状态
-    const isChecked = checkedKeys.includes(nodeKey);
-
-    // 是否展开
-    const isExpanded = expandedKeys.includes(nodeKey);
-
-    // 动态获取子节点（适配不同层级的字段名）
-    let children = [];
-    if (node.groups && node.groups.length > 0) children = node.groups;
-    else if (node.items && node.items.length > 0) children = node.items;
-    else if (node.children && node.children.length > 0) children = node.children;
-
-    const hasChildren = children.length > 0;
-
-    // 处理勾选
-    const handleCheck = () => {
-        // 收集所有子孙节点的 keys
-        const getAllChildKeys = (n) => {
-            let keys = [];
-            const k = n.path || n.id;
-            if (k) keys.push(k);
-
-            let kids = n.groups || n.items || n.children || [];
-            kids.forEach(kid => {
-                keys = keys.concat(getAllChildKeys(kid));
-            });
-            return keys;
-        };
-
-        const childKeys = getAllChildKeys(node);
-        onCheck(nodeKey, childKeys, !isChecked);
+    // --- 递归获取所有父节点 Key (用于默认展开) ---
+    const getAllExpandableKeys = (nodes) => {
+        let keys = [];
+        if (!nodes) return keys;
+        nodes.forEach(node => {
+            if (node.children && node.children.length > 0) {
+                keys.push(node.key);
+                keys = keys.concat(getAllExpandableKeys(node.children));
+            }
+        });
+        return keys;
     };
 
-    return (
-        <div className="perm-tree-node">
-            <div
-                className={`perm-node-content level-${level}`}
-                style={{ paddingLeft: `${level * 24 + 10}px` }}
-            >
-                {/* 展开/收缩图标 */}
-                <span
-                    className={`perm-expand-icon ${hasChildren ? (isExpanded ? 'open' : '') : 'hidden'}`}
-                    onClick={(e) => { e.stopPropagation(); onExpand(nodeKey); }}
-                >
-                    <i className="ri-arrow-right-s-fill"></i>
-                </span>
+    // 加载菜单数据 (直接使用 SysMenuService 返回的 TreeData)
+    useEffect(() => {
+        const fetchMenu = async () => {
+            setLoading(true);
+            try {
+                const res = await SysMenuService.getMenuTree();
+                // 适配 sysMenu.js 返回 { ...menuData, menu: treeData }
+                const sourceMenu = res?.menu || [];
 
-                {/* 复选框 */}
-                <label className="perm-checkbox-label">
-                    <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={handleCheck}
+                if (sourceMenu.length > 0) {
+                    setTreeData(sourceMenu);
+                    // 默认展开所有父节点
+                    setExpandedKeys(getAllExpandableKeys(sourceMenu));
+                }
+            } catch (error) {
+                console.error("Failed to load menu data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchMenu();
+    }, []);
+
+    const onCheck = (checkedKeysValue) => {
+        const keys = Array.isArray(checkedKeysValue) ? checkedKeysValue : checkedKeysValue.checked;
+        onChange(keys);
+    };
+
+    const onExpand = (newExpandedKeys) => {
+        setExpandedKeys(newExpandedKeys);
+        setAutoExpandParent(false);
+    };
+
+    const onSearch = (e) => {
+        const { value: val } = e.target;
+        setSearchValue(val);
+
+        if (!val) {
+            setExpandedKeys(getAllExpandableKeys(treeData));
+            setAutoExpandParent(false);
+            return;
+        }
+
+        const getParentKey = (key, tree) => {
+            let parentKey;
+            for (let i = 0; i < tree.length; i++) {
+                const node = tree[i];
+                if (node.children) {
+                    if (node.children.some(item => item.key === key)) {
+                        parentKey = node.key;
+                    } else if (getParentKey(key, node.children)) {
+                        parentKey = getParentKey(key, node.children);
+                    }
+                }
+            }
+            return parentKey;
+        };
+
+        const dataList = [];
+        const generateList = (data) => {
+            for (let i = 0; i < data.length; i++) {
+                const node = data[i];
+                dataList.push({ key: node.key, title: node.title });
+                if (node.children) {
+                    generateList(node.children);
+                }
+            }
+        };
+        generateList(treeData);
+
+        const expanded = dataList
+            .map(item => {
+                if (item.title.toLowerCase().indexOf(val.toLowerCase()) > -1) {
+                    return getParentKey(item.key, treeData);
+                }
+                return null;
+            })
+            .filter((item, i, self) => item && self.indexOf(item) === i);
+
+        setExpandedKeys(expanded);
+        setAutoExpandParent(true);
+    };
+
+    const filteredTreeData = useMemo(() => {
+        const loopFilter = (data) => {
+            return data.map(item => {
+                const strTitle = item.title || '';
+                const matchSearch = strTitle.toLowerCase().indexOf(searchValue.toLowerCase()) > -1;
+                const matchChecked = value.includes(item.key);
+                const children = item.children ? loopFilter(item.children) : [];
+
+                const isSearchVisible = !searchValue || matchSearch || children.length > 0;
+                const isCheckVisible = !showCheckedOnly || matchChecked || children.length > 0;
+
+                // UnoCSS 图标适配
+                let iconName = item.icon;
+                if (iconName && iconName.startsWith('ri-')) {
+                    iconName = `i-${iconName}`;
+                }
+                const iconNode = iconName ? <i className={`${iconName} perm-node-icon inline-block mr-1 align-text-bottom`} /> : null;
+
+                if (isSearchVisible && isCheckVisible) {
+                    return {
+                        ...item,
+                        icon: iconNode,
+                        children: children
+                    };
+                }
+                return null;
+            }).filter(item => item);
+        };
+        return loopFilter(treeData);
+    }, [treeData, searchValue, showCheckedOnly, value]);
+
+    if (loading) {
+        return <div style={{ padding: '40px', textAlign: 'center' }}><Spin tip="加载权限配置..." /></div>;
+    }
+
+    return (
+        <div style={{ border: '1px solid #d9d9d9', borderRadius: '4px', padding: '12px', background: '#fafafa' }}>
+            <div style={{ marginBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontWeight: 'bold', fontSize: '13px' }}>
+                        已选权限: <span style={{color: '#1890ff'}}>{value.length}</span> 项
+                    </span>
+                </div>
+                <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                    <Input
+                        placeholder="搜索菜单..."
+                        prefix={<SearchOutlined style={{ color: '#ccc' }} />}
+                        onChange={onSearch}
+                        style={{ width: 180 }}
+                        size="small"
+                        allowClear
                     />
-                    {/* 图标与名称 */}
-                    {node.icon && <i className={`perm-node-icon ${node.icon}`}></i>}
-                    <span className="perm-node-title">{node.title || node.label || node.name}</span>
-                </label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#666', userSelect: 'none' }}>
+                        <Switch
+                            size="small"
+                            checked={showCheckedOnly}
+                            onChange={setShowCheckedOnly}
+                        />
+                        <span>只看已选</span>
+                    </div>
+                </div>
             </div>
 
-            {/* 递归渲染子节点 */}
-            {hasChildren && isExpanded && (
-                <div className="perm-node-children">
-                    {children.map(child => (
-                        <PermissionTreeNode
-                            key={child.id || child.path || child.label}
-                            node={child}
-                            level={level + 1}
-                            checkedKeys={checkedKeys}
-                            onCheck={onCheck}
-                            onExpand={onExpand}
-                            expandedKeys={expandedKeys}
-                        />
-                    ))}
-                </div>
-            )}
+            <div className="role-perm-tree-wrapper" style={{ height: '350px', overflowY: 'auto', background: '#fff' }}>
+                {filteredTreeData.length > 0 ? (
+                    <Tree
+                        checkable
+                        onExpand={onExpand}
+                        expandedKeys={expandedKeys}
+                        autoExpandParent={autoExpandParent}
+                        onCheck={onCheck}
+                        checkedKeys={value}
+                        treeData={filteredTreeData}
+                        showIcon={true}
+                        height={340}
+                        itemHeight={28}
+                    />
+                ) : (
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="无匹配的菜单项" style={{ margin: '40px 0' }} />
+                )}
+            </div>
         </div>
     );
 };
 
-// --- 开关组件 ---
-const ToggleSwitch = ({ checked, onChange, label }) => (
-    <div
-        style={{display:'flex', alignItems:'center', gap:'8px', cursor:'pointer', userSelect:'none'}}
-        onClick={() => onChange(!checked)}
-    >
-        <div style={{
-            width:'36px', height:'18px', borderRadius:'9px',
-            background: checked ? '#1890ff' : '#ccc',
-            position:'relative', transition:'all 0.2s'
-        }}>
-            <div style={{
-                width:'14px', height:'14px', borderRadius:'50%', background:'#fff',
-                position:'absolute', top:'2px', left: checked ? '20px' : '2px', transition:'all 0.2s'
-            }}></div>
-        </div>
-        <span style={{fontSize:'12px', color:'#666'}}>{label}</span>
-    </div>
-);
+export default function RoleDetail({ visible, record, onClose, onSubmit }) {
+    const isEdit = !!record;
+    const title = isEdit ? '配置角色权限' : '新增角色';
 
-const RoleDetail = ({ visible, record, onClose, onSubmit }) => {
-    const [formData, setFormData] = useState({});
-    const [expandedKeys, setExpandedKeys] = useState([]); // 控制树的展开
-    const [filterKeyword, setFilterKeyword] = useState(''); // 搜索关键词
-    const [showCheckedOnly, setShowCheckedOnly] = useState(false); // 只显示已选
-
-    useEffect(() => {
-        if (visible) {
-            setFormData(record ? {
-                ...record,
-                permissions: record.permissions || []
-            } : {
-                code: '', name: '', category: '系统管理', desc: '', status: '启用', permissions: []
-            });
-            setFilterKeyword('');
-            setShowCheckedOnly(false);
-
-            // 默认展开第一层
-            const rootKeys = menuData.menu.map(m => m.id);
-            setExpandedKeys(rootKeys);
-        }
-    }, [visible, record]);
-
-    const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
-
-    // --- 树操作逻辑 ---
-    const handleExpand = (key) => {
-        if (expandedKeys.includes(key)) {
-            setExpandedKeys(prev => prev.filter(k => k !== key));
-        } else {
-            setExpandedKeys(prev => [...prev, key]);
-        }
+    const initialValues = isEdit ? { ...record, permissions: record.permissions || [] } : {
+        status: '启用',
+        category: '系统管理',
+        permissions: []
     };
 
-    const handleCheckNode = (nodeKey, allChildKeys, isChecking) => {
-        const currentPerms = formData.permissions || [];
-        let newPerms;
-        const keysToToggle = [nodeKey, ...allChildKeys].filter(k => k);
-        if (isChecking) {
-            newPerms = [...new Set([...currentPerms, ...keysToToggle])];
-        } else {
-            newPerms = currentPerms.filter(p => !keysToToggle.includes(p));
+    const fields = [
+        { label: '角色名称', name: 'name', type: 'text', required: true },
+        { label: '角色编码', name: 'code', type: 'text', required: true, disabled: isEdit },
+        {
+            label: '角色分类',
+            name: 'category',
+            type: 'select',
+            required: true,
+            options: [
+                { label: '系统管理', value: '系统管理' },
+                { label: '生产管理', value: '生产管理' },
+                { label: '质量管理', value: '质量管理' },
+                { label: '仓储物流', value: '仓储物流' },
+                { label: '其他', value: '其他' }
+            ]
+        },
+        {
+            label: '状态',
+            name: 'status',
+            type: 'radio',
+            required: true,
+            options: [{ label: '启用', value: '启用' }, { label: '停用', value: '停用' }]
+        },
+        { label: '描述', name: 'desc', type: 'text', span: 24 },
+        {
+            label: '权限配置',
+            name: 'permissions',
+            type: 'custom',
+            component: <PermissionSelector />,
+            span: 24
         }
-        handleChange('permissions', newPerms);
-    };
-
-    // --- 过滤逻辑 ---
-    const filteredMenuData = useMemo(() => {
-        // 递归过滤函数
-        const filterNodes = (nodes) => {
-            return nodes.map(node => {
-                // 确定子节点字段
-                let childField = 'children';
-                if (node.groups) childField = 'groups';
-                else if (node.items) childField = 'items';
-
-                const children = node[childField] || [];
-                const filteredChildren = filterNodes(children);
-
-                // 匹配条件
-                const name = node.title || node.label || node.name || '';
-                const key = node.path || node.id;
-
-                // 1. 关键词匹配
-                const matchesKeyword = !filterKeyword || name.toLowerCase().includes(filterKeyword.toLowerCase());
-
-                // 2. 已选匹配 (如果是"只显示已选"模式)
-                const isChecked = (formData.permissions || []).includes(key);
-                const hasVisibleChildren = filteredChildren.length > 0;
-
-                // 节点可见性判断：
-                // A. 如果只显示已选：(自己被选中 OR 有被选中的子节点) AND (关键词匹配逻辑)
-                //    但通常逻辑是：(满足关键词 OR 子节点满足) AND (满足已选 OR 子节点满足)
-
-                // 简化逻辑：
-                // 节点保留条件：(有可见子节点) OR (自身同时满足所有过滤条件)
-
-                let isSelfVisible = true;
-
-                // 检查关键词
-                if (filterKeyword && !matchesKeyword) isSelfVisible = false;
-
-                // 检查已选
-                if (showCheckedOnly && !isChecked) isSelfVisible = false;
-
-                if (isSelfVisible || hasVisibleChildren) {
-                    // 如果是因为子节点可见而保留父节点，或者自身可见
-                    return { ...node, [childField]: filteredChildren };
-                }
-                return null;
-            }).filter(Boolean);
-        };
-
-        const result = filterNodes(menuData.menu);
-        return result;
-    }, [formData.permissions, filterKeyword, showCheckedOnly]);
-
-    // 当过滤条件变化时，自动展开所有可见节点
-    useEffect(() => {
-        if (filterKeyword || showCheckedOnly) {
-            const getAllKeys = (nodes) => {
-                let keys = [];
-                nodes.forEach(n => {
-                    keys.push(n.path || n.id);
-                    const children = n.groups || n.items || n.children;
-                    if (children) keys = keys.concat(getAllKeys(children));
-                });
-                return keys;
-            };
-            setExpandedKeys(getAllKeys(filteredMenuData));
-        }
-    }, [filteredMenuData, filterKeyword, showCheckedOnly]);
+    ];
 
     return (
         <BaseModal
-            visible={visible}
-            title={record?.id ? "配置角色权限" : "新增角色"}
-            width="800px"
+            isOpen={visible}
             onClose={onClose}
-            footer={
-                <div style={{display:'flex', justifyContent:'flex-end', gap:'10px'}}>
-                    <button className="btn outline" onClick={onClose}>取消</button>
-                    <button className="btn btn-primary" onClick={() => onSubmit(formData)}>保存配置</button>
-                </div>
-            }
+            title={title}
+            width={800}
         >
-            <div style={{padding:'10px 20px'}}>
-                {/* 角色基本信息 */}
-                <div className="form-grid-2">
-                    <div className="form-item">
-                        <label className="required">角色名称</label>
-                        <input className="std-input" value={formData.name || ''} onChange={e => handleChange('name', e.target.value)} />
-                    </div>
-                    <div className="form-item">
-                        <label className="required">角色编码</label>
-                        <input className="std-input" value={formData.code || ''} onChange={e => handleChange('code', e.target.value)} disabled={!!record?.id} />
-                    </div>
-                    <div className="form-item">
-                        <label className="required">角色分类</label>
-                        <select className="std-input" value={formData.category || '系统管理'} onChange={e => handleChange('category', e.target.value)}>
-                            <option value="系统管理">系统管理</option>
-                            <option value="生产管理">生产管理</option>
-                            <option value="质量管理">质量管理</option>
-                            <option value="仓储物流">仓储物流</option>
-                            <option value="其他">其他</option>
-                        </select>
-                    </div>
-                    <div className="form-item">
-                        <label>状态</label>
-                        <select className="std-input" value={formData.status || '启用'} onChange={e => handleChange('status', e.target.value)}>
-                            <option value="启用">启用</option>
-                            <option value="停用">停用</option>
-                        </select>
-                    </div>
-                </div>
-                <div className="form-item" style={{marginBottom:'15px'}}>
-                    <label>描述</label>
-                    <input className="std-input" value={formData.desc || ''} onChange={e => handleChange('desc', e.target.value)} />
-                </div>
-
-                {/* 权限树区域 */}
-                <div className="form-item">
-                    <div style={{marginBottom:'8px', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
-                        <div style={{display:'flex', alignItems:'center', gap:'8px'}}>
-                            <span style={{fontWeight:'bold'}}>菜单访问权限</span>
-                            <span style={{fontWeight:'normal', color:'#999', fontSize:'12px'}}>
-                                (已选: {(formData.permissions || []).length})
-                            </span>
-                        </div>
-                        {/* 过滤工具栏 */}
-                        <div style={{display:'flex', gap:'15px', alignItems:'center'}}>
-                            <input
-                                className="std-input"
-                                placeholder="输入菜单名称过滤..."
-                                value={filterKeyword}
-                                onChange={e => setFilterKeyword(e.target.value)}
-                                style={{width:'180px', height:'28px', fontSize:'12px'}}
-                            />
-                            <ToggleSwitch
-                                label="只显示已选"
-                                checked={showCheckedOnly}
-                                onChange={setShowCheckedOnly}
-                            />
-                        </div>
-                    </div>
-                    <div className="role-perm-tree-wrapper">
-                        {filteredMenuData.length > 0 ? (
-                            filteredMenuData.map(mod => (
-                                <PermissionTreeNode
-                                    key={mod.id}
-                                    node={mod}
-                                    level={0}
-                                    checkedKeys={formData.permissions || []}
-                                    onCheck={handleCheckNode}
-                                    onExpand={handleExpand}
-                                    expandedKeys={expandedKeys}
-                                />
-                            ))
-                        ) : (
-                            <div style={{padding:'20px', textAlign:'center', color:'#999', fontSize:'13px'}}>
-                                未找到匹配的菜单项
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
+            <SmartForm
+                fields={fields}
+                data={initialValues}
+                onSubmit={onSubmit}
+                onCancel={onClose}
+                submitText="保存配置"
+            />
         </BaseModal>
     );
-};
-
-export default RoleDetail;
+}

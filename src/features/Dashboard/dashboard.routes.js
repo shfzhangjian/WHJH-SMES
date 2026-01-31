@@ -5,11 +5,7 @@
  */
 
 export const routes = [
-    {
-        path: '/dashboard',
-        title: '仪表盘',
-        component: 'Dashboard'
-    },
+
     {
         path: '/dashboard/main', // 匹配 menu.json 中的 "门户桌面"
         title: '门户桌面',

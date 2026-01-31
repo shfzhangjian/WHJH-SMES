@@ -1,16 +1,19 @@
 /**
  * File: src/features/Planning/planning.routes.js
- * 对应 menu.json: "计划排程", "工厂建模" -> 日历
+ * Description: 计划模块路由定义
  */
-export default [
-    {
-        path: '/planning/center',
-        title: 'APS排程工作台',
-        component: 'PlanningCenter'
-    },
+
+export const routes = [
     {
         path: '/planning/calendar',
-        title: '工厂日历设置',
-        component: 'WorkCalendar'
+        component: 'CalendarList', // 必须对应 componentMap 中的 Key
+        name: '工厂日历设置'
+    },
+    {
+        path: '/planning/center',
+        component: 'ScheduleCenter',
+        name: 'APS排程工作台'
     }
 ];
+
+export default routes;

@@ -93,50 +93,22 @@ function App() {
                         <Route path="/login" element={<Login />} />
 
                         <Route path="/" element={<PageLayout />}>
+                            {/* 1. 根路径默认跳转 */}
                             <Route index element={<Navigate to="/dashboard/main" replace />} />
+
+                            {/* 2. 兼容性调整：如果有人跳转到 /dashboard，也重定向到 /dashboard/main */}
+                            <Route path="dashboard" element={<Navigate to="/dashboard/main" replace />} />
 
                             {/* 动态渲染业务路由 */}
                             {allRoutes.map((route) => {
                                 const Component = componentMap[route.component];
-                                // 处理路径前缀：移除开头的 / 以适配嵌套路由
                                 const path = route.path.startsWith('/') ? route.path.substring(1) : route.path;
+                                const element = Component ? <Component /> : <div className="p-8">组件未定义: {route.component}</div>;
 
-                                // 核心修复：如果找不到组件，渲染错误提示而不是返回 null
-                                // 这样可以避免直接掉进 404，帮助定位是路径问题还是组件映射问题
-                                const element = Component ? <Component /> : (
-                                    <div className="p-8">
-                                        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded relative shadow-sm" role="alert">
-                                            <strong className="font-bold block mb-1">组件加载失败 (Component Not Found)</strong>
-                                            <span className="block mb-2">
-                        路由路径: <code className="bg-red-100 px-1 rounded">{route.path}</code>
-                      </span>
-                                            <span className="block">
-                        目标组件: <strong>{route.component}</strong>
-                        <span className="text-sm opacity-75 ml-2">(未在 src/router/componentMap.jsx 中定义)</span>
-                      </span>
-                                        </div>
-                                    </div>
-                                );
-
-                                console.log(`[App] 渲染路由: path="${path}" component="${route.component}" found=${!!Component}`);
-
-                                return (
-                                    <Route
-                                        key={route.path}
-                                        path={path}
-                                        element={element}
-                                    />
-                                );
+                                return <Route key={route.path} path={path} element={element} />;
                             })}
 
-                            {/* 404 页面 */}
-                            <Route path="*" element={
-                                <div className="p-12 flex flex-col items-center justify-center text-gray-400">
-                                    <h1 className="text-4xl font-bold mb-4">404</h1>
-                                    <p>抱歉，页面未找到</p>
-                                    <p className="text-xs mt-2 text-gray-300">当前路径: {window.location.pathname}</p>
-                                </div>
-                            } />
+                            <Route path="*" element={<div className="p-20 text-center text-gray-400">404 页面未找到</div>} />
                         </Route>
                     </Routes>
                 </BrowserRouter>

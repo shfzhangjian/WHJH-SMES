@@ -4,6 +4,7 @@
  * 修复重点：
  * 1. 增加健壮的数据解析逻辑：无论 Mock 返回的是数组还是 { menu: [...] } 对象，都统一清洗为数组。
  * 2. 保证向下游提供的 menuData 永远是 Array 类型，彻底根除 .map/.find is not a function 错误。
+ * 3. 登录校验：如果当前没有登录（无 Token）且不在登录页面，强制跳转到登录界面。
  */
 
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
@@ -49,7 +50,6 @@ export const AppProvider = ({ children }) => {
             cleanMenus = rawData.list;
           } else {
             // 情况 C: 可能是对象结构但没找到数组，尝试将对象本身转为数组（如果有 children）
-            // 或者记录警告并保持为空
             console.warn('[AppContext] 无法识别的菜单数据结构:', rawData);
           }
         }
@@ -69,17 +69,29 @@ export const AppProvider = ({ children }) => {
    */
   useEffect(() => {
     const initApp = async () => {
+      // 检查当前路径
+      const isLoginPage = window.location.pathname === '/login';
+
       if (token) {
         try {
           // 并行加载用户信息和菜单
           const userRes = await AuthService.getCurrentUser();
           if (userRes.code === 200) {
             setUser(userRes.data);
+            await loadMenus();
+          } else {
+            // Token 验证失败，清除并跳转
+            logout();
           }
-          await loadMenus();
         } catch (error) {
           console.error('初始化失败，Token可能失效', error);
           logout();
+        }
+      } else {
+        // --- 核心修改：无登录状态强制跳转 ---
+        if (!isLoginPage) {
+          console.log('[AppContext] 未检测到登录状态，重定向至登录页');
+          window.location.href = '/login';
         }
       }
     };
@@ -121,6 +133,10 @@ export const AppProvider = ({ children }) => {
     setUser(null);
     setMenuData([]);
     localStorage.removeItem('auth_token');
+    // 强制跳转
+    if (window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
   };
 
   return (
